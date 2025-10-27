@@ -1,0 +1,43 @@
+digraph "dag" {
+rankdir=TB;
+v0 [shape=point,label="",fixedsize=true,width=0.1,xlabel="Channel.fromPath"];
+v1 [label="VALIDATE_SEQUENCES"];
+v0 -> v1 [label="sequences_ch"];
+
+v1 [label="VALIDATE_SEQUENCES"];
+v6 [label="GENERATE_SUMMARY"];
+v1 -> v6;
+
+v1 [label="VALIDATE_SEQUENCES"];
+v2 [label="SIMPLE_MSA"];
+v1 -> v2;
+
+v2 [label="SIMPLE_MSA"];
+v3 [shape=point];
+v2 -> v3;
+
+v2 [label="SIMPLE_MSA"];
+v4 [label="CREATE_PHYLOGENY"];
+v2 -> v4;
+
+v2 [label="SIMPLE_MSA"];
+v6 [label="GENERATE_SUMMARY"];
+v2 -> v6;
+
+v4 [label="CREATE_PHYLOGENY"];
+v5 [shape=point];
+v4 -> v5;
+
+v4 [label="CREATE_PHYLOGENY"];
+v6 [label="GENERATE_SUMMARY"];
+v4 -> v6;
+
+v6 [label="GENERATE_SUMMARY"];
+v8 [shape=point];
+v6 -> v8;
+
+v6 [label="GENERATE_SUMMARY"];
+v7 [shape=point];
+v6 -> v7;
+
+}

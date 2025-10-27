@@ -1,130 +1,254 @@
-# COL1A1 Collagen Multiple Sequence Alignment Pipeline
+# Collagen Type I Multiple Sequence Alignment Pipeline
 
-Comprehensive Nextflow pipeline for comparative analysis of COL1A1 (collagen type I alpha 1 chain) sequences across extracellular matrix (ECM) product source species.
+A Nextflow DSL2 pipeline for analyzing collagen type I sequences from commercial extracellular matrix (ECM) products.
 
 ## Overview
 
-This pipeline performs:
-1. **Sequence retrieval** from NCBI for 7 species (human, mouse, rat, pig, cow, horse, sheep)
-2. **Multiple sequence alignment** using MUSCLE v5
-3. **Pairwise identity analysis** with heatmap visualization
-4. **Phylogenetic tree construction** using IQ-TREE with bootstrap support
-5. **Conservation analysis** identifying conserved regions and Gly-X-Y collagen motifs
-6. **Alignment visualization** with ClustalX coloring
-7. **Comprehensive HTML report** generation
+This pipeline performs multiple sequence alignment and phylogenetic analysis of collagen type I alpha 1 chain sequences from different mammalian species used in the top 10 commercial ECM products:
+
+1. **Matrigel** - Mouse (Engelbreth-Holm-Swarm tumor)
+2. **CorMatrix/Surgisis** - Porcine (Small Intestinal Submucosa) 
+3. **AROA ECM** - Ovine (Forestomach matrix)
+4. **Bovine Dermal Matrix** - Bovine (Fetal/Neonatal dermis)
+5. **Various SIS/UBM Products** - Porcine (Multiple tissues)
+
+## Pipeline Features
+
+- **Sequence Validation**: Validates input FASTA sequences and generates statistics
+- **Multiple Sequence Alignment**: Uses Clustal Omega, MUSCLE, MAFFT, or Python implementation
+- **Phylogenetic Analysis**: Constructs phylogenetic trees to show evolutionary relationships
+- **Comprehensive Reporting**: Generates HTML reports with analysis results
+- **Flexible Tool Support**: Automatically detects available alignment tools
+
+## Requirements
+
+### Minimum Requirements
+- Nextflow ≥23.04.0
+- Python 3.6+
+- Standard Unix tools (wget, grep, etc.)
+
+### Optional Tools (for better alignment quality)
+- Clustal Omega
+- MUSCLE
+- MAFFT
+- FastTree
 
 ## Quick Start
 
-### Prerequisites
-- Nextflow ≥ 23.04.0
-- Docker, Singularity, or Conda (choose one)
-- Internet connection (for NCBI sequence retrieval)
+1. **Clone or download the pipeline**:
+   ```bash
+   # The pipeline is already set up in the current directory
+   cd collagen_msa_project
+   ```
 
-### Installation
+2. **Run the pipeline**:
+   ```bash
+   nextflow run main.nf
+   ```
 
-```bash
-git clone https://github.com/your-repo/collagen-msa-pipeline.git
-cd collagen-msa-pipeline
-```
+3. **View results**:
+   ```bash
+   # Open the HTML report
+   firefox results/report/collagen_msa_report.html
+   
+   # Check alignment files
+   ls results/alignment/
+   
+   # View phylogenetic tree
+   cat results/phylogeny/collagen_tree.newick
+   ```
 
-### Run the pipeline
+## Input Data
 
-```bash
-# Basic run (local, all species)
-nextflow run main.nf --email your.email@example.com
+The pipeline uses collagen type I alpha 1 sequences from:
 
-# With Docker
-nextflow run main.nf --email your.email@example.com -profile docker
+- **Human** (P02452) - Reference sequence
+- **Mouse** (P11087) - Matrigel source
+- **Porcine** (A0A5G2QQE9) - SIS/UBM products
+- **Bovine** (P02453) - Dermal matrix products  
+- **Ovine** (W5P481) - Forestomach matrix products
 
-# With specific species
-nextflow run main.nf --email your.email@example.com --species human mouse pig cow
+All sequences are automatically downloaded from UniProt.
 
-# Resume a previous run
-nextflow run main.nf --email your.email@example.com -resume
-```
-
-## Parameters
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `--email` | *required* | Email for NCBI API (required by NCBI) |
-| `--species` | all 7 | Species to analyze: human, mouse, rat, pig, cow, horse, sheep |
-| `--outdir` | `./results` | Output directory |
-| `--bootstrap_replicates` | 1000 | Bootstrap replicates for phylogenetic tree |
-
-## Outputs
+## Output Structure
 
 ```
 results/
-├── sequences/
-│   ├── collagen_col1a1_sequences.fasta
-│   └── collagen_col1a1_sequences_info.csv
+├── validation/
+│   └── sequence_stats.txt          # Sequence validation results
 ├── alignment/
-│   ├── collagen_col1a1_aligned.fasta
-│   └── alignment_stats.txt
-├── identity/
-│   ├── identity_matrix.csv
-│   └── identity_heatmap.png
+│   ├── collagen_alignment.aln      # Clustal format alignment
+│   ├── collagen_alignment.fasta    # FASTA format alignment
+│   └── alignment_info.txt          # Alignment statistics
 ├── phylogeny/
-│   ├── collagen_tree.treefile
-│   ├── collagen_tree.png
-│   └── collagen_tree_circular.png
-├── conservation/
-│   ├── conservation_scores.csv
-│   ├── conservation_plot.png
-│   └── conservation_report.txt
-├── visualization/
-│   ├── msa_segment.png
-│   └── msa_overview.png
-└── report/
-    └── collagen_analysis_report.html  ← Main report
+│   ├── collagen_tree.newick        # Phylogenetic tree
+│   └── phylogeny_info.txt          # Tree construction info
+├── report/
+│   ├── collagen_msa_report.html    # Main HTML report
+│   └── final_summary.txt           # Analysis summary
+└── pipeline_info/
+    ├── timeline.html               # Pipeline execution timeline
+    ├── report.html                 # Pipeline execution report
+    ├── trace.txt                   # Process execution trace
+    └── dag.svg                     # Pipeline DAG
 ```
 
-## Profiles
+## Configuration
 
-- `standard`: Local execution (default)
-- `docker`: Use Docker containers
-- `singularity`: Use Singularity containers
-- `conda`: Use Conda environments
-- `seqera`: Run on Seqera Platform
-- `test`: Stub run for testing
-- `debug`: Enable debugging
-
-## Testing
+### Basic Parameters
 
 ```bash
-# Quick test (stub mode)
-nextflow run main.nf -profile test
+# Input sequences file
+--input_sequences sequences/all_collagen_col1a1.fasta
 
-# Test with resume
-nextflow run main.nf --email test@example.com -profile test -resume
+# Output directory
+--outdir results
+
+# Number of threads for alignment
+--clustal_threads 4
+
+# Enable/disable phylogenetic analysis
+--phylogeny true
+
+# Publishing mode for results
+--publish_mode copy
 ```
 
-## Seqera Platform Deployment
+### Advanced Configuration
 
+Create a custom configuration file:
+
+```nextflow
+// custom.config
+params {
+    outdir = '/path/to/custom/results'
+    clustal_threads = 8
+    phylogeny = true
+}
+
+process {
+    withName: 'MULTIPLE_SEQUENCE_ALIGNMENT' {
+        memory = '16.GB'
+        cpus = 8
+    }
+}
+```
+
+Run with custom config:
 ```bash
-nextflow run main.nf --email your@email.com -profile seqera
+nextflow run main.nf -c custom.config
 ```
 
-## Pipeline Development
+## Execution Profiles
 
-The pipeline uses:
-- **DSL2** modular workflow design
-- **Wave** for on-the-fly container building
-- **Stub runs** for rapid testing
-- **Resume capability** for incremental development
+### Local Execution (default)
+```bash
+nextflow run main.nf
+```
+
+### Docker Execution
+```bash
+nextflow run main.nf -profile docker
+```
+
+### Conda Environment
+```bash
+nextflow run main.nf -profile conda
+```
+
+### Seqera Platform
+```bash
+nextflow run main.nf -profile seqera
+```
+
+### HPC Cluster (SLURM)
+```bash
+nextflow run main.nf -profile cluster
+```
+
+## Scientific Background
+
+### Commercial ECM Products Analysis
+
+This pipeline addresses the need to understand sequence conservation and variation in collagen type I across species used in commercial ECM products:
+
+| Product Category | Species | Tissue Source | Collagen Composition |
+|------------------|---------|---------------|---------------------|
+| Matrigel | Mouse | EHS Tumor | Col IV (0.4%), Laminin-111 |
+| SIS Products | Porcine | Small Intestine | Col I (major), III, IV, V, VI |
+| Ovine ECM | Sheep | Forestomach | 24 collagen types |
+| Dermal Matrices | Bovine | Fetal Dermis | Col I (80-90%), III, IV, V |
+| UBM Products | Porcine | Urinary Bladder | Col I, III, IV, elastin |
+
+### Research Applications
+
+- **Biomaterial Selection**: Understanding sequence differences for optimal ECM product selection
+- **Species Compatibility**: Assessing evolutionary relationships for clinical applications  
+- **Quality Control**: Comparative analysis of commercial ECM products
+- **Bioengineering**: Informed design of tissue engineering scaffolds
+
+## Troubleshooting
+
+### Common Issues
+
+1. **No alignment tools found**:
+   - Pipeline will use built-in Python implementation
+   - For better results, install Clustal Omega, MUSCLE, or MAFFT
+
+2. **Memory issues**:
+   - Increase memory allocation in nextflow.config
+   - Reduce number of threads if needed
+
+3. **Permission errors**:
+   - Ensure write permissions in output directory
+   - Check Nextflow work directory permissions
+
+### Tool Installation
+
+#### Clustal Omega (Recommended)
+```bash
+# Ubuntu/Debian
+sudo apt-get install clustalo
+
+# macOS with Homebrew
+brew install clustal-omega
+
+# Conda
+conda install -c bioconda clustalo
+```
+
+#### MUSCLE
+```bash
+# Ubuntu/Debian  
+sudo apt-get install muscle
+
+# Conda
+conda install -c bioconda muscle
+```
+
+#### MAFFT
+```bash
+# Ubuntu/Debian
+sudo apt-get install mafft
+
+# Conda
+conda install -c bioconda mafft
+```
 
 ## Citation
 
-If you use this pipeline, please cite:
-- MUSCLE: Edgar RC (2004) Nucleic Acids Res
-- IQ-TREE: Nguyen et al. (2015) Mol Biol Evol
-- BioPython: Cock et al. (2009) Bioinformatics
+If you use this pipeline in your research, please cite:
 
-## License
-
-MIT License
+```
+Collagen Type I Multiple Sequence Alignment Pipeline
+Seqera AI Analysis Tool
+https://github.com/your-repo/collagen-msa
+```
 
 ## Contact
 
-For issues and questions: https://github.com/your-repo/collagen-msa-pipeline/issues
+For questions or support, please open an issue on the GitHub repository or contact the development team.
+
+## License
+
+This pipeline is released under the MIT License. See LICENSE file for details.
