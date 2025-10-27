@@ -1,0 +1,41 @@
+# Nextflow work directory
+work/
+.nextflow*
+
+# Results directory (optional - comment out if you want to commit results)
+results/
+
+# Log files
+*.log
+*.html
+*.svg
+*.txt
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Conda/Mamba
+.conda/
+.mamba/
+
+# Docker
+.docker/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+test_run.log
+docker_test.log
+fresh_run.log
+wave_test.log
+real_test.log

@@ -1,0 +1,23 @@
+name: collagen-msa
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+
+dependencies:
+  # Python
+  - python=3.10
+
+  # Bioinformatics tools
+  - biopython>=1.81
+  - muscle>=5.1
+  - iqtree>=2.2
+
+  # Python scientific stack
+  - numpy>=1.24
+  - pandas>=1.5
+  - matplotlib>=3.7
+  - seaborn>=0.12
+
+  # Tree visualization
+  - ete3>=3.1
